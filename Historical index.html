@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solnoma</title>
+<meta name="description" content="Tarixiy maqolalar va ilmiy tadqiqotlar blogi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* qog‘oz, siyoh, firuza, anor, lojuvard, tilla */
+  --bg:#f0e4cb; --ink:#2a2016; --muted:#64543d; --line:#d3bf98;
+  --accent:#0b6066; --second:#8f2d22; --field:#faf3e3;
+  --lapis:#182f6b; --gold:#e6bd62; --cream:#f7ecd3;
+  --girih:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 0 51.72 11.72H68.28V28.28L80 40 68.28 51.72V68.28H51.72L40 80 28.28 68.28H11.72V51.72L0 40 11.72 28.28V11.72H28.28Z' fill='none' stroke='%23e6bd62' stroke-width='1.3'/%3E%3C/svg%3E");
+  --serif:"Alegreya",Georgia,"Times New Roman",serif;
+  --sans:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#1c1610; --ink:#f0e4cb; --muted:#b8a586; --line:#43361f;
+  --accent:#5fc4c0; --second:#ec8f78; --field:#271f16; --lapis:#13244f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+main{position:relative;z-index:0;min-height:70vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.15;text-wrap:balance}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+.wrap{width:min(100% - 2.5rem,62rem);margin-inline:auto}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:1rem;top:1rem;background:var(--bg);padding:.5rem 1rem;z-index:5}
+
+/* Sarlavha va menyu */
+.top,footer{position:relative;background:var(--lapis);color:var(--cream)}
+.top{border-bottom:3px solid var(--gold)}
+.home .top{border-bottom:0}
+.top :focus-visible{outline-color:var(--gold)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 2rem;padding-block:1.1rem}
+.brand{font:700 1.5rem/1 var(--serif);text-decoration:none;margin-right:auto}
+nav{display:flex;gap:1.6rem}
+nav a{text-decoration:none;color:#c3cbe0;padding:.4rem 0;border-bottom:2px solid transparent;white-space:nowrap}
+nav a:hover{color:var(--cream)}
+nav a[aria-current]{color:var(--cream);border-color:var(--gold)}
+.theme{background:none;border:0;padding:.5rem;line-height:0;color:var(--gold)}
+.theme:hover{color:var(--cream)}
+#progress{position:fixed;inset:0 auto auto 0;height:3px;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:left;z-index:4}
+
+/* Bosh sahifa */
+.hero{position:relative;color:var(--cream);padding-block:clamp(2.5rem,7vw,5rem) clamp(3rem,7vw,5rem);margin-bottom:clamp(2.5rem,5vw,4rem)}
+.hero::before,.hero::after{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1}
+.hero::before{background:var(--lapis);border-bottom:3px solid var(--gold)}
+.hero::after{background:var(--girih) right top/80px;opacity:.6;-webkit-mask:linear-gradient(to left,#000 15%,transparent 62%);mask:linear-gradient(to left,#000 15%,transparent 62%)}
+.hero h1{font-size:clamp(2.4rem,6.5vw,4.5rem);max-width:14ch;letter-spacing:-.015em;line-height:1.03}
+.hero p{max-width:34rem;margin-top:1.4rem;color:#d5d8e2;font-size:1.25rem}
+
+/* Vaqt o‘qi */
+.axis{position:relative;height:5.5rem;margin-inline:1.4rem}
+.axis::before{content:"";position:absolute;left:-1.4rem;right:-1.4rem;top:2.25rem;height:1px;background:var(--ink)}
+.tick{position:absolute;top:2.25rem;width:1px;height:.5rem;background:var(--muted)}
+.mark{position:absolute;top:0;width:2.75rem;height:5.2rem;margin-left:-1.375rem;padding:0;background:none;border:0;color:var(--muted)}
+.mark i{position:absolute;left:50%;top:2.25rem;width:.8rem;height:.8rem;margin:-.4rem;border-radius:50%;background:var(--bg);border:2px solid var(--accent);transition:transform .2s,background .2s}
+.mark.t i{border-color:var(--second);border-radius:0;rotate:45deg}
+.mark span{position:absolute;left:0;right:0;top:3.3rem;font-variant-numeric:tabular-nums}
+.mark:hover,.mark[aria-pressed="true"]{color:var(--ink)}
+.mark[aria-pressed="true"] span{font-weight:700}
+.mark[aria-pressed="true"] i{background:var(--accent);transform:scale(1.35)}
+.mark.t[aria-pressed="true"] i{background:var(--second)}
+.pick{display:grid;grid-template-columns:9rem 1fr;gap:.4rem 2rem;min-height:11rem;padding-top:1.5rem}
+.pick h2{font-size:clamp(1.6rem,3.5vw,2.2rem)}
+.pick h2 a{text-decoration:none}
+.pick h2 a:hover{color:var(--accent)}
+.pick p{color:var(--muted);max-width:38rem;margin-top:.5rem}
+
+/* Ro‘yxatlar */
+section{padding-block:clamp(2rem,5vw,3.5rem)}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.head h2{font-size:1.75rem}
+.page h1{font-size:clamp(2.2rem,5vw,3.25rem)}
+.page>p{color:var(--muted);max-width:36rem;margin-top:.7rem}
+.link{color:var(--accent);text-underline-offset:.2em}
+.rows{list-style:none;border-top:1px solid var(--line)}
+.rows li{display:grid;grid-template-columns:9rem 1fr;gap:.3rem 2rem;padding-block:1.5rem;border-bottom:1px solid var(--line)}
+.rows h3{font-size:1.5rem}
+.rows h3 a{text-decoration:none}
+.rows h3 a:hover{color:var(--accent)}
+.rows p{color:var(--muted);max-width:40rem;margin-top:.35rem}
+.when{font-family:var(--serif);font-size:1.25rem}
+.kind{display:block;font:500 1rem/1.4 var(--sans);color:var(--accent)}
+.kind.t{color:var(--second)}
+.rows .meta{font-size:1rem}
+
+/* Filtr */
+.tools{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center;margin-block:2rem 1.5rem}
+.tools input{flex:1 1 16rem}
+input,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:3px;padding:.65rem .85rem}
+input:hover,textarea:hover{border-color:var(--muted)}
+.seg{display:flex;gap:1.2rem}
+.seg button{background:none;border:0;border-bottom:2px solid transparent;padding:.4rem 0;color:var(--muted)}
+.seg button[aria-pressed="true"]{color:var(--ink);border-color:var(--accent)}
+.empty{padding-block:2rem;color:var(--muted)}
+
+/* Maqola */
+article{max-width:40rem;margin-inline:auto;padding-block:clamp(2rem,5vw,4rem)}
+article header{margin-bottom:2.2rem}
+article h1{font-size:clamp(2.2rem,5.5vw,3.4rem);margin-block:.7rem 1rem;letter-spacing:-.01em;line-height:1.06}
+.lead{font:italic 400 1.4rem/1.4 var(--serif);color:var(--muted)}
+.meta{color:var(--muted);margin-top:1rem}
+.body{font:400 1.3rem/1.62 var(--serif);hyphens:manual}
+.body p+p{margin-top:1.1em}
+.body h2{font-size:1.65rem;margin:1.7em 0 .5em}
+.body blockquote{margin:1.6em 0;padding-left:1.2em;border-left:2px solid var(--accent);font-style:italic}
+.src{margin-top:3rem;padding-top:1.3rem;border-top:1px solid var(--line)}
+.src h2{font-size:1.3rem;margin-bottom:.6rem}
+.src ol{padding-left:1.3rem;color:var(--muted)}
+.src li+li{margin-top:.35rem}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);border:0;border-radius:3px;padding:.7rem 1.25rem;font-weight:700}
+.btn:hover{filter:brightness(1.12)}
+.btn.line{background:none;color:var(--accent);border:1px solid var(--line);margin-top:1.5rem;font-weight:500}
+.btn.line:hover{border-color:var(--accent)}
+.near{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+.near a{text-decoration:none;font:500 1.2rem/1.25 var(--serif)}
+.near a:hover{color:var(--accent)}
+.near small{display:block;font:400 1rem/1.5 var(--sans);color:var(--muted)}
+.near :last-child{text-align:right;grid-column:2}
+
+/* Aloqa */
+.contact{display:grid;grid-template-columns:1fr 1.4fr;gap:3rem;margin-top:2.5rem}
+.contact dl{margin:0}
+.contact dt{color:var(--muted)}
+.contact dd{margin:0 0 1.2rem;font:500 1.25rem/1.35 var(--serif);overflow-wrap:anywhere}
+form{display:grid;gap:1.1rem}
+label{display:grid;gap:.35rem}
+textarea{min-height:10rem;resize:vertical}
+form .btn{justify-self:start}
+.note{color:var(--muted);font-size:1rem}
+
+footer{border-top:3px solid var(--gold);margin-top:3rem;padding-block:1.8rem}
+
+@media(max-width:44rem){
+  .hero::after{opacity:.28;background-size:64px;-webkit-mask:linear-gradient(to left,#000,transparent 85%);mask:linear-gradient(to left,#000,transparent 85%)}
+  .top .wrap{gap:.4rem 1rem}
+  .top nav{order:3;width:100%;justify-content:space-between;gap:.5rem;font-size:clamp(.94rem,4.4vw,1.125rem)}
+  .mark{width:2.1rem;margin-left:-1.05rem}
+  .mark span{left:-.5rem;right:-.5rem;font-size:1rem}
+  .mark:nth-of-type(even) span{top:.35rem}
+  .pick,.rows li{grid-template-columns:1fr}
+  .rows .when,.pick .when{display:flex;gap:.8rem;align-items:baseline}
+  .pick{min-height:15rem;align-content:start}
+  .contact{grid-template-columns:1fr;gap:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.top,footer,.near,.btn,#progress{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Matnga o‘tish</a>
+<div id="progress" aria-hidden="true"></div>
+<div class="top"><div class="wrap">
+  <a class="brand" href="#/" data-site="nom"></a>
+  <nav aria-label="Asosiy menyu">
+    <a href="#/">Bosh sahifa</a>
+    <a href="#/maqolalar">Maqolalar</a>
+    <a href="#/kitoblar">Kitoblar</a>
+    <a href="#/aloqa">Aloqa</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Yorug‘ yoki qorong‘i ko‘rinish">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+  </button>
+</div></div>
+<main id="main" class="wrap" tabindex="-1"></main>
+<footer><div class="wrap">© <span id="yil"></span> <span data-site="muallif"></span></div></footer>
+
+<script>
+/* ============================================================
+   1. SAYT SOZLAMALARI — o‘zingiznikiga almashtiring
+   ============================================================ */
+const SAYT = {
+  nom: "Solnoma",
+  muallif: "Ism Familiya",
+  shior: "O‘tmishni manbalardan o‘qiymiz",
+  tavsif: "Markaziy Osiyo tarixi haqida maqolalar va ilmiy tadqiqotlar: olimlar, shaharlar, savdo yo‘llari va matbuot.",
+  email: "siz@example.com",
+  telegram: ""            // masalan: "kanalingiz" (@ belgisisiz). Bo‘sh bo‘lsa, ko‘rinmaydi.
+};
+
+/* ============================================================
+   2. MAQOLALAR — yangi maqola uchun { ... }, blokidan nusxa oling
+   id     : havoladagi nom (lotin harflari va chiziqcha, takrorlanmasin)
+   tur    : "Maqola" yoki "Tadqiqot"
+   yil    : mavzu tegishli yil, vaqt o‘qidagi o‘rni
+   sana   : e’lon qilingan kun, YYYY-OO-KK
+   matn   : HTML: <p>, <h2>, <blockquote>, <img> ishlatish mumkin
+   ============================================================ */
+const MAQOLALAR = [
+{
+  id:"ulugbek-rasadxonasi", tur:"Tadqiqot", yil:1437, sana:"2026-12-14",
+  sarlavha:"Ulug‘bek rasadxonasi: yulduzlar jadvali qanday tuzilgan",
+  qisqa:"Teleskop ixtiro qilinishidan ancha oldin Samarqandda 1018 yulduzning o‘rni qayd etildi. Bunga asbobning ulkan o‘lchami yordam berdi.",
+  matn:`<p>XV asrning 20-yillarida Samarqand yaqinidagi Ko‘hak tepaligida uch qavatli doira shaklidagi bino qad ko‘tardi. Uning ichida radiusi 40 metrga yaqin ulkan yoy joylashgan edi. Yoyning bir qismi tepalikka o‘yib tushirilgan va bugungi kungacha saqlangan.</p>
+<h2>Nega bunchalik katta?</h2>
+<p>Teleskopsiz kuzatuvda aniqlik asbob o‘lchamiga bog‘liq. Yoy qancha katta bo‘lsa, unda bir gradus shuncha uzun masofani egallaydi va darajani mayda bo‘laklarga ajratish osonlashadi. Quyosh nuri tirqishdan tushib, yoydagi belgilar ustida iz qoldirgan, kuzatuvchi esa uning balandligini o‘qigan.</p>
+<h2>“Ziji jadidi Ko‘ragoniy”</h2>
+<p>Kuzatuvlar natijasi 1437-yilga nisbat beriladigan jadvalda jamlandi. Unda 1018 yulduzning o‘rni berilgan. Ishda Qozizoda Rumiy, G‘iyosiddin Jamshid Koshiy va Ali Qushchi qatnashgan.</p>
+<p>1449-yilda Ulug‘bek o‘ldirilgach, rasadxona tashlandiq holga keldi. Uning o‘rnini 1908-yilda arxeolog Vasiliy Vyatkin aniqladi.</p>
+<h2>Ochiq savol</h2>
+<p>Asosiy asbob sekstant bo‘lganmi yoki kvadrant? Tadqiqotchilar bu haqda yakdil emas: saqlanib qolgan yoy qismi har ikki talqinga ham yo‘l qoldiradi.</p>`,
+  manbalar:["Mirzo Ulug‘bek. “Ziji jadidi Ko‘ragoniy”.","V. V. Bartold. “Ulug‘bek va uning davri”. 1918."]
+},
+{
+  id:"sugd-maktublari", tur:"Tadqiqot", yil:313, sana:"2026-11-28",
+  sarlavha:"Yetib bormagan maktublar: sug‘d savdogarlari Xitoyda",
+  qisqa:"Dunxuan yaqinida topilgan pochta xaltasi Samarqandga yo‘l olgan, lekin manziliga yetmagan xatlarni saqlab qolgan.",
+  matn:`<p>1907-yilda Aurel Steyn Dunxuan yaqinidagi qorovul minorasi xarobasidan sug‘d tilida yozilgan qog‘oz xatlarni topdi. Fanda ular “Qadimgi maktublar” deb ataladi va ko‘pincha IV asr boshiga oid deb hisoblanadi.</p>
+<h2>Samarqandga hisobot</h2>
+<p>Xatlardan birini savdogar Nanay-vandak Samarqanddagi sheriklariga yo‘llagan. U Xitoydagi notinchlik, Loyan shahrining talon-toroj qilinishi va savdo vakillarining ahvoli haqida yozadi. Bu xat sug‘d savdo tarmog‘i o‘sha paytdayoq uzoq shaharlarni bog‘laganini ko‘rsatadi.</p>
+<h2>Bir ayolning ovozi</h2>
+<p>Boshqa xatda Mivnay ismli ayol Dunxuanda qarovsiz qolganidan shikoyat qiladi. Shu tufayli maktublar savdo tarixi bilan birga oila tarixi uchun ham noyob manbadir.</p>
+<p>Xatlar nega jo‘natilmaganini bilmaymiz. Ular yo‘lda to‘xtatilgan yoki yo‘qolgan bo‘lishi mumkin. Aynan shu tasodif ularni bizgacha yetkazdi.</p>`,
+  manbalar:["É. de la Vaissière. Sogdian Traders: A History. Brill, 2005.","N. Sims-Williams. Qadimgi sug‘d maktublari nashrlari va tarjimalari."]
+},
+{
+  id:"xorazmiy-algoritm", tur:"Maqola", yil:820, sana:"2026-11-09",
+  sarlavha:"Bir ism ikki so‘z: Xorazmiydan algoritmgacha",
+  qisqa:"“Algebra” kitob nomidan, “algoritm” esa uning muallifi ismidan kelib chiqqan.",
+  matn:`<p>Muhammad ibn Muso al-Xorazmiy IX asrning birinchi yarmida Bag‘dodda, Bayt ul-hikma bilan bog‘liq davrada ijod qilgan. Nisbasi uning Xorazmga aloqadorligini bildiradi.</p>
+<h2>Al-jabr</h2>
+<p>Olimning hisob haqidagi kitobi nomida “al-jabr” so‘zi bor. Bu tenglamadagi ayiriladigan hadni ikkinchi tomonga o‘tkazish amalidir. Kitob XII asrda lotinchaga tarjima qilingach, so‘z butun bir fanning nomiga aylandi.</p>
+<h2>Algoritm</h2>
+<p>Hind raqamlari haqidagi asarining lotincha tarjimasida muallif ismi Algoritmi shaklida yozilgan. Avval bu so‘z o‘nlik raqamlar bilan hisoblash usulini, keyinroq esa har qanday aniq qadamlar ketma-ketligini anglata boshladi.</p>
+<p>Al-Xorazmiy formulalar o‘rniga so‘zdan foydalangan. Tenglamalarni olti turga ajratib, har biriga yechish tartibini va geometrik isbotini bergan. Bugungi ma’nodagi algoritmga eng yaqin jihat ham shu tartibdir.</p>`,
+  manbalar:["Al-Xorazmiy. “Al-kitob al-muxtasar fi hisob al-jabr va-l-muqobala”.","R. Rashed. Al-Khwārizmī: The Beginnings of Algebra. Saqi, 2009."]
+},
+{
+  id:"beruniy-yer-radiusi", tur:"Maqola", yil:1030, sana:"2026-10-21",
+  sarlavha:"Beruniy Yerni bitta tog‘ yordamida qanday o‘lchagan",
+  qisqa:"Sahroda uzoq masofa yurish o‘rniga Beruniy tog‘ balandligi va ufq burchagini o‘lchadi.",
+  matn:`<p>Yer o‘lchamini aniqlashning eski usuli mashaqqatli edi: meridian bo‘ylab yuzlab chaqirim yurib, yulduz balandligi bir gradusga o‘zgargan joyni topish kerak bo‘lgan. Abu Rayhon Beruniy (973–1048) boshqa yo‘l tanladi.</p>
+<h2>Ikki o‘lchov</h2>
+<p>Hozirgi Pokiston hududidagi Nandana qal’asi yaqinida u avval tog‘ balandligini hisobladi. So‘ng cho‘qqidan ufqqa qarab, ko‘rish chizig‘i gorizontal tekislikdan qancha pastga og‘ishini o‘lchadi. Ushbu ikki son va trigonometriya Yer radiusini topishga yetadi.</p>
+<h2>Natija qanchalik aniq?</h2>
+<p>Ko‘p nashrlarda Beruniy natijasi hozirgi qiymatdan bir foizdan kam farq qilishi aytiladi. Bunga ehtiyot bo‘lib qarash kerak: xulosa u ishlatgan gaz birligining uzunligini qanday olishimizga bog‘liq. Bundan tashqari, nurning havoda sinishi kichik burchakni o‘lchashga sezilarli ta’sir qiladi.</p>
+<p>Usulning go‘zalligi esa bahssiz: butun sayyora o‘lchami bir joyda turib hisoblangan.</p>`,
+  manbalar:["Abu Rayhon Beruniy. “Qonuni Mas’udiy”.","Abu Rayhon Beruniy. “Geodeziya”."]
+},
+{
+  id:"registon-uch-madrasa", tur:"Maqola", yil:1636, sana:"2026-10-03",
+  sarlavha:"Registon: bir maydon, ikki davr",
+  qisqa:"Yaxlit ko‘ringan ansambl aslida ikki asrdan ortiq vaqtda shakllangan.",
+  matn:`<p>Registondagi uch madrasa bir loyiha mahsulidek ko‘rinadi. Aslida birinchisi bilan oxirgisi orasida ikki asrdan ortiq vaqt bor.</p>
+<h2>Temuriylar qatlami</h2>
+<p>Ulug‘bek madrasasi 1417–1420-yillarda qurilgan. Peshtog‘idagi yulduzsimon naqshlar ko‘pincha hukmdorning falakiyotga qiziqishi bilan bog‘lanadi. O‘sha paytda maydon atrofida boshqa binolar bo‘lgan.</p>
+<h2>Ashtarxoniylar qatlami</h2>
+<p>XVII asrda Samarqand hokimi Yalangto‘sh Bahodir qarshi tomonda Sherdor madrasasini (1619–1636), so‘ng maydon to‘rida Tillakorini (1646–1660) qurdirdi. Sherdor Ulug‘bek madrasasiga hajman hamohang, lekin uning aynan nusxasi emas.</p>
+<p>Sherdor peshtog‘ida kiyik quvayotgan yirtqich va odam yuzli quyosh tasvirlangan. Tillakori esa madrasa bilan birga jome masjidi vazifasini ham bajargan.</p>
+<p>Shu sababli Registonni bitta davr yodgorligi deyish noto‘g‘ri. U keyingi avlod oldingisiga qanday javob berganini ko‘rsatadi.</p>`,
+  manbalar:["G. A. Pugachenkova, L. I. Rempel. O‘zbekiston san’ati va me’morchiligi tarixiga oid asarlar."]
+},
+{
+  id:"behbudiy-oyina", tur:"Tadqiqot", yil:1913, sana:"2026-09-15",
+  sarlavha:"“Oyina” jurnali va jadidlarning yangi o‘quvchisi",
+  qisqa:"Mahmudxo‘ja Behbudiy teatr va matbuotni maktabning davomi deb bildi.",
+  matn:`<p>1913-yilda Samarqandda Mahmudxo‘ja Behbudiy muharrirligida “Oyina” jurnali chiqa boshladi va 1915-yilgacha davom etdi. Undan sal oldin Behbudiy “Samarqand” gazetasini ham nashr qilgan edi.</p>
+<h2>Jurnal kimga gapirgan?</h2>
+<p>Sahifalarda maktab islohoti, til, tarix, geografiya va sayohat xotiralari yonma-yon turgan. Tahririyat bilimli tor doiraga emas, endi shakllanayotgan keng o‘quvchiga murojaat qilgan.</p>
+<h2>Sahna ham maktab</h2>
+<p>Behbudiyning 1911-yilda yozilgan “Padarkush” dramasi 1914-yil boshida Samarqandda sahnalashtirildi. Asar ilmsizlik oilani qanday halokatga olib borishi haqida. Muallif uchun teatr, jurnal va yangi usul maktabi bitta vazifani bajargan.</p>
+<h2>Keyingi savollar</h2>
+<p>Jurnalni amalda kimlar o‘qigan? Obuna ro‘yxatlari, tahririyatga kelgan xatlar va e’lonlar bu savolga tahririy maqolalardan ko‘ra aniqroq javob berishi mumkin.</p>`,
+  manbalar:["“Oyina” jurnali. Samarqand, 1913–1915.","A. Khalid. The Politics of Muslim Cultural Reform: Jadidism in Central Asia. University of California Press, 1998."]
+}
+];
+
+/* ============================================================
+   3. KITOBLAR — davr: yozilgan yoki nashr etilgan vaqt
+   ============================================================ */
+const KITOBLAR = [
+ {davr:"X asr", nom:"Buxoro tarixi", muallif:"Abu Bakr Narshaxiy", izoh:"Buxoroning islomdan oldingi va ilk islom davri haqidagi asosiy manbalardan biri."},
+ {davr:"XI asr", nom:"Qadimgi xalqlardan qolgan yodgorliklar", muallif:"Abu Rayhon Beruniy", izoh:"Turli xalqlarning taqvimi, bayramlari va yil hisobi qiyosiy tarzda yoritilgan."},
+ {davr:"XV asr", nom:"Zafarnoma", muallif:"Sharafuddin Ali Yazdiy", izoh:"Amir Temur yurishlari tarixi. Saroy muhitida yozilganini yodda tutib o‘qish kerak."},
+ {davr:"XVI asr", nom:"Boburnoma", muallif:"Zahiriddin Muhammad Bobur", izoh:"Farg‘ona, Samarqand, Kobul va Hindiston muallifning o‘z ko‘zi bilan."},
+ {davr:"1900", nom:"Turkiston mo‘g‘ullar istilosi davrida", muallif:"Vasiliy Bartold", izoh:"Arab va fors manbalariga tayangan, hozir ham ko‘p iqtibos olinadigan tadqiqot."},
+ {davr:"1998", nom:"The Politics of Muslim Cultural Reform", muallif:"Adeeb Khalid", izoh:"Turkiston jadidchiligi, uning matbuoti va jamiyatdagi bahslari haqida."},
+ {davr:"2005", nom:"Sogdian Traders: A History", muallif:"Étienne de la Vaissière", izoh:"Sug‘d savdo tarmog‘ining paydo bo‘lishi, yuksalishi va so‘nishi."},
+ {davr:"2013", nom:"Lost Enlightenment", muallif:"S. Frederick Starr", izoh:"Markaziy Osiyoning ilm-fan gullagan davri haqida keng o‘quvchi uchun yozilgan kitob."}
+];
+
+/* ============================================================
+   4. SAYT ISHLASHI — odatda bu yerni o‘zgartirish shart emas
+   ============================================================ */
+const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const main = $("#main"), root = document.documentElement;
+const OYLAR = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const sana = s => { const [y,o,k] = s.split("-").map(Number); return `${y}-yil ${k}-${OYLAR[o-1]}`; };
+const rim = n => { let r=""; for (const [v,s] of [[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]) while(n>=v){r+=s;n-=v} return r; };
+const asr = y => rim(Math.ceil(y/100)) + " asr";
+const daqiqa = m => Math.max(1, Math.round(m.matn.replace(/<[^>]+>/g," ").trim().split(/\s+/).length/160)) + " daqiqalik mutolaa";
+const sodda = s => s.toLowerCase().replace(/[‘’ʻʼ'`´]/g,"");
+const url = m => "#/maqola/" + m.id;
+const turi = m => `<span class="kind ${m.tur==="Tadqiqot"?"t":""}">${m.tur}</span>`;
+const yangi = [...MAQOLALAR].sort((a,b)=>b.sana.localeCompare(a.sana));
+const davriy = [...MAQOLALAR].sort((a,b)=>a.yil-b.yil);
+
+const qator = m => `<li><div class="when">${asr(m.yil)}${turi(m)}</div>
+  <div><h3><a href="${url(m)}">${m.sarlavha}</a></h3><p>${m.qisqa}</p><p class="meta">${sana(m.sana)}, ${daqiqa(m)}</p></div></li>`;
+
+function boshSahifa(){
+  const min = Math.floor((davriy[0]?.yil ?? 0)/100)*100, max = Math.ceil((davriy.at(-1)?.yil ?? 2000)/100)*100;
+  const x = y => (y-min)/((max-min)||1)*100;
+  let ticks=""; for(let y=min;y<=max;y+=100) ticks+=`<span class="tick" style="left:${x(y)}%"></span>`;
+  main.innerHTML = `<div class="hero"><h1>${SAYT.shior}</h1><p>${SAYT.tavsif}</p></div>
+  ${davriy.length?`<div role="group" aria-label="Maqolalar vaqt o‘qida">
+    <div class="axis">${ticks}${davriy.map((m,i)=>`<button type="button" class="mark ${m.tur==="Tadqiqot"?"t":""}" style="left:${x(m.yil)}%" data-i="${i}" aria-label="${m.yil}-yil: ${m.sarlavha}"><i></i><span>${m.yil}</span></button>`).join("")}</div>
+    <div class="pick" aria-live="polite"></div></div>`:""}
+  <section><div class="head"><h2>So‘nggi maqolalar</h2><a class="link" href="#/maqolalar">Barchasi</a></div>
+  <ul class="rows">${yangi.slice(0,4).map(qator).join("")}</ul></section>`;
+  const tanla = i => {
+    const m = davriy[i];
+    $$(".mark").forEach((b,j)=>b.setAttribute("aria-pressed", j===i));
+    $(".pick").innerHTML = `<div class="when">${asr(m.yil)}${turi(m)}</div><div><h2><a href="${url(m)}">${m.sarlavha}</a></h2><p>${m.qisqa}</p></div>`;
+  };
+  $$(".mark").forEach(b=>["mouseenter","focus","click"].forEach(e=>b.addEventListener(e,()=>{ if(b.getAttribute("aria-pressed")!=="true") tanla(+b.dataset.i); })));
+  if(davriy.length) tanla(davriy.indexOf(yangi[0]));
+}
+
+function maqolalar(){
+  let tur = "Hammasi";
+  main.innerHTML = `<section class="page"><h1>Maqolalar</h1>
+  <div class="tools"><input type="search" id="q" aria-label="Maqolalardan qidirish" placeholder="Mavzu, ism yoki shahar">
+  <div class="seg" role="group" aria-label="Tur bo‘yicha">${["Hammasi","Maqola","Tadqiqot"].map(t=>`<button type="button" aria-pressed="${t===tur}">${t}</button>`).join("")}</div></div>
+  <ul class="rows"></ul><p class="empty" role="status" hidden>Hech narsa topilmadi. Boshqa so‘z bilan qidirib ko‘ring.</p></section>`;
+  const chiz = () => {
+    const q = sodda($("#q").value.trim());
+    const r = yangi.filter(m=>(tur==="Hammasi"||m.tur===tur) && sodda([m.sarlavha,m.qisqa,m.matn.replace(/<[^>]+>/g," "),asr(m.yil),m.yil].join(" ")).includes(q));
+    $(".rows").innerHTML = r.map(qator).join(""); $(".rows").hidden = !r.length; $(".empty").hidden = !!r.length;
+  };
+  $("#q").addEventListener("input", chiz);
+  $$(".seg button").forEach(b=>b.addEventListener("click",()=>{ tur=b.textContent; $$(".seg button").forEach(c=>c.setAttribute("aria-pressed",c===b)); chiz(); }));
+  chiz();
+}
+
+function maqola(m){
+  const i = yangi.indexOf(m), keyin = yangi[i-1], oldin = yangi[i+1];
+  main.innerHTML = `<article><header>${turi(m)}<h1>${m.sarlavha}</h1><p class="lead">${m.qisqa}</p>
+  <p class="meta">${SAYT.muallif}, ${sana(m.sana)}, ${daqiqa(m)}</p></header>
+  <div class="body">${m.matn}</div>
+  <div class="src">${m.manbalar?.length?`<h2>Manbalar</h2><ol>${m.manbalar.map(s=>`<li>${s}</li>`).join("")}</ol>`:""}
+  <button class="btn line" type="button">Iqtibosdan nusxa olish</button></div>
+  <div class="near">${oldin?`<a href="${url(oldin)}"><small>Oldingi</small>${oldin.sarlavha}</a>`:""}${keyin?`<a href="${url(keyin)}"><small>Keyingi</small>${keyin.sarlavha}</a>`:""}</div></article>`;
+  const b = $(".src .btn");
+  b.addEventListener("click", async () => {
+    const matn = `${SAYT.muallif}. “${m.sarlavha}”. ${SAYT.nom}, ${sana(m.sana)}. ${location.href}`;
+    try { await navigator.clipboard.writeText(matn); b.textContent="Nusxa olindi"; setTimeout(()=>b.textContent="Iqtibosdan nusxa olish",2000); }
+    catch { prompt("Iqtibosni nusxalang:", matn); }
+  });
+}
+
+function kitoblar(){
+  main.innerHTML = `<section class="page"><h1>Kitoblar</h1><p>Maqolalar uchun tayanch bo‘lgan va o‘qishga tavsiya etiladigan asarlar.</p>
+  <ul class="rows" style="margin-top:2rem">${KITOBLAR.map(k=>`<li><div class="when">${k.davr}</div><div><h3>${k.nom}</h3><div>${k.muallif}</div><p>${k.izoh}</p></div></li>`).join("")}</ul></section>`;
+}
+
+function aloqa(){
+  main.innerHTML = `<section class="page"><h1>Aloqa</h1><p>Savol, tuzatish yoki hamkorlik taklifi bo‘lsa, yozing.</p>
+  <div class="contact"><dl><dt>Muallif</dt><dd>${SAYT.muallif}</dd><dt>Email</dt><dd><a class="link" href="mailto:${SAYT.email}">${SAYT.email}</a></dd>
+  ${SAYT.telegram?`<dt>Telegram</dt><dd><a class="link" href="https://t.me/${SAYT.telegram}">@${SAYT.telegram}</a></dd>`:""}</dl>
+  <form><label>Ismingiz<input name="ism" autocomplete="name" required></label><label>Mavzu<input name="mavzu" required></label>
+  <label>Xabar<textarea name="xabar" required></textarea></label><button class="btn">Xatni ochish</button>
+  <p class="note">Xabar pochta dasturingizda ochiladi, uni o‘sha yerdan yuborasiz.</p></form></div></section>`;
+  $("form").addEventListener("submit", e => {
+    e.preventDefault(); const f = new FormData(e.target);
+    location.href = `mailto:${SAYT.email}?subject=${encodeURIComponent(f.get("mavzu"))}&body=${encodeURIComponent(f.get("xabar")+"\n\n"+f.get("ism"))}`;
+  });
+}
+
+let birinchi = true;
+function yonalt(){
+  if(location.hash==="#main"){ main.focus(); return; }
+  const [bolim="", id] = location.hash.replace(/^#\/?/,"").split("/");
+  const m = bolim==="maqola" && MAQOLALAR.find(a=>a.id===id);
+  let nom = "";
+  if(m){ maqola(m); nom=m.sarlavha; }
+  else if(bolim==="maqolalar"||bolim==="maqola"){ maqolalar(); nom="Maqolalar"; }
+  else if(bolim==="kitoblar"){ kitoblar(); nom="Kitoblar"; }
+  else if(bolim==="aloqa"){ aloqa(); nom="Aloqa"; }
+  else boshSahifa();
+  document.body.classList.toggle("home", !nom);
+  document.title = nom ? `${nom} | ${SAYT.nom}` : SAYT.nom;
+  const joriy = nom==="" ? "#/" : (m||nom==="Maqolalar") ? "#/maqolalar" : "#/"+bolim;
+  $$("nav a").forEach(a=>a.getAttribute("href")===joriy ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  if(!birinchi){ scrollTo(0,0); main.focus({preventScroll:true}); }
+  birinchi = false; olcha();
+}
+function olcha(){
+  const a = $("article"), h = root.scrollHeight - innerHeight;
+  $("#progress").style.transform = `scaleX(${a && h>0 ? Math.min(1,scrollY/h) : 0})`;
+}
+$$("[data-site]").forEach(e=>e.textContent=SAYT[e.dataset.site]);
+$("#yil").textContent = new Date().getFullYear();
+let mavzu; try { mavzu = localStorage.getItem("mavzu"); } catch {}
+root.dataset.theme = mavzu || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$(".theme").addEventListener("click",()=>{ const t = root.dataset.theme==="dark"?"light":"dark"; root.dataset.theme=t; try{localStorage.setItem("mavzu",t)}catch{} });
+addEventListener("hashchange", yonalt); addEventListener("scroll", olcha, {passive:true}); addEventListener("resize", olcha);
+yonalt();
+</script>
+</body>
+</html>
